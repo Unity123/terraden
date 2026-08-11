@@ -1,0 +1,7 @@
+If you contribute, you must waive any copyright on your contributions. This is, thankfully, rather simple.
+
+For your first contribution, read the accompanying WAIVER, and then digitally sign it with this command:
+
+gpg --no-version --armor --sign WAIVER
+
+Then, simply add your GitHub username to the AUTHORS file, and paste the contents of the resulting signature file below it.
