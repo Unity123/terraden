@@ -1,0 +1,13 @@
+#ifndef TRIG_H
+#define TRIG_H
+
+#include "fixed.h"
+
+#define SIN(x) _SIN[x & 255]
+#define COS(x) _SIN[(x + 64) & 255]
+#define TAN(x) _TAN[x & 255]
+
+extern fixed _SIN[];
+extern fixed _TAN[];
+
+#endif

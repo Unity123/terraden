@@ -1,4 +1,5 @@
 #include "video.h"
+#include "fixed.h"
 #include <i86.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +40,23 @@ void setplane(int plane) {
 void plot(int x, int y, unsigned char color) {
 	setplane(x & 3);
 	screen[backpage + (y << 6) + (y << 4) + (x >> 2)] = color;
+};
+
+void drawscaledstrip(int x, int ystart, int yend, int striplength, unsigned char* strip) {
+	int length = yend - ystart;
+	fixed scale;
+	int y;
+	int i;
+	if (length <= 0) {
+		return;
+	};
+	// scale = (float)striplength / (float)length;
+	scale = FIXEDDIV(INT2FIXED(striplength), INT2FIXED(length));
+	setplane(x & 3);
+	for (i = 0; i < length; i++) {
+		y = i + ystart;
+		screen[backpage + (y << 6) + (y << 4) + (x >> 2)] = strip[FIXED2INT(FIXEDMULT(scale, INT2FIXED(i)))]; // FIXED2INT(FIXEDMULT(scale, INT2FIXED(i)))
+	};
 };
 
 void cls() {

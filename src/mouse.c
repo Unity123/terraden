@@ -21,7 +21,7 @@ int mouseinit() {
 	};
 
 	regs.x.eax = 4;
-	regs.x.ecx = 160;
+	regs.x.ecx = 320;
 	regs.x.edx = 100;
 	int386(0x33, &regs, &regs);
 

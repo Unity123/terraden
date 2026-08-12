@@ -9,6 +9,9 @@ target_sources(TERRA
 		src/main.c
 		src/video.c
 		src/mouse.c
+		src/raycast.c
+		src/trig.c
+		src/debug.c
 	PUBLIC
 		FILE_SET HEADERS
 		BASE_DIRS
@@ -16,4 +19,9 @@ target_sources(TERRA
 		FILES
 			include/video.h
 			include/mouse.h
+			include/fixed.h
+			include/raycast.h
+			include/player.h
+			include/trig.h
+			include/debug.h
 )
