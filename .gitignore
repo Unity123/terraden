@@ -41,6 +41,13 @@
 *.su
 *.idb
 *.pdb
+*.err
+
+# CMake
+CMakeCache.txt
+Makefile
+*.cmake
+CMakeFiles/
 
 # Kernel Module Compile Results
 *.mod*

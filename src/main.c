@@ -1,16 +1,26 @@
 #include "video.h"
+#include "mouse.h"
 #include <conio.h>
 
 int main(int argc, char* argv[]) {
+	if (mouseinit()) {
+		return 1;
+	};
 	vidinit();
 	
-	plot(100, 100, 1);
-	plot(150, 100, 2);
-	plot(100, 150, 3);
-
-	getch();
+	while (1) {
+		pollmouse();
+		cls();
+		plot(mousex(), mousey(), 15);
+		plot(mousex() - 1, mousey(), 15);
+		plot(mousex() + 1, mousey(), 15);
+		plot(mousex(), mousey() + 1, 15);
+		plot(mousex(), mousey() - 1, 15);
+		flip();
+	};
 
 	vidend();
+	mouseend();
 
 	return 0;
 };

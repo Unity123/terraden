@@ -7,3 +7,8 @@ It is a pseudo-3D game, using a raycaster engine.
 Planned features are five dungeons, a semi-open world (enclosed areas connected by a 2D world map, you can visit most areas at any point), and three player classes.
 
 The only prerequisite for building is Open Watcom 2.0.
+
+To build, run:
+
+cmake -G "Watcom WMake" -D CMAKE_SYSTEM_NAME=DOS CMakeLists.txt
+wmake
