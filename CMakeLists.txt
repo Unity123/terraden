@@ -12,6 +12,8 @@ target_sources(TERRA
 		src/raycast.c
 		src/trig.c
 		src/debug.c
+		src/palette.c
+		src/txr.c
 	PUBLIC
 		FILE_SET HEADERS
 		BASE_DIRS
@@ -24,4 +26,8 @@ target_sources(TERRA
 			include/player.h
 			include/trig.h
 			include/debug.h
+			include/palette.h
+			include/txr.h
 )
+
+add_custom_target(Textures ALL ./finaglehelper.sh)

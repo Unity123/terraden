@@ -4,6 +4,7 @@
 #include "raycast.h"
 #include "trig.h"
 #include "debug.h"
+#include "txr.h"
 #include <stdlib.h>
 #include <conio.h>
 
@@ -20,6 +21,9 @@ unsigned char map[8 * 8] = {
 
 int main(int argc, char* argv[]) {
 	struct player p;
+	int texcount;
+	unsigned char** txrs;
+	int i;
 	p.x = INT2FIXED(4);
 	p.y = INT2FIXED(5);
 	p.angle = 20;
@@ -28,6 +32,8 @@ int main(int argc, char* argv[]) {
 	};
 	vidinit();
 	debugreset();
+
+	txrs = loadtxrs("TEX1.TXR", &texcount);
 	
 	while (1) {
 		pollmouse();
@@ -58,10 +64,15 @@ int main(int argc, char* argv[]) {
 			};
 		};
 		cls();
-		renderscene(p, map, 8);
+		renderscene(p, map, 8, txrs, 222, 136);
 		plot(mousex(), mousey(), 15);
 		flip();
 	};
+
+	for (i = 0; i < texcount; i++) {
+		free(txrs[i]);
+	};
+	free(txrs);
 
 	vidend();
 	mouseend();

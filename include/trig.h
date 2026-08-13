@@ -7,7 +7,7 @@
 #define COS(x) _SIN[(x + 64) & 255]
 #define TAN(x) _TAN[x & 255]
 
-extern fixed _SIN[];
-extern fixed _TAN[];
+extern const fixed _SIN[];
+extern const fixed _TAN[];
 
 #endif

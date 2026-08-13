@@ -3,6 +3,7 @@
 #include "trig.h"
 #include "debug.h"
 #include <stdlib.h>
+#include <string.h>
 
 unsigned char strip[10] = {
 	1,
@@ -30,9 +31,9 @@ unsigned char strip2[10] = {
 	20
 };
 
-void renderscene(struct player p, unsigned char* map, int mapsl) {
+void renderscene(struct player p, unsigned char* map, int mapsl, unsigned char** txrs, unsigned char floorcolor, unsigned char ceilcolor) {
 	int i;
-	unsigned char angle = p.angle - (RAYCAST_WIDTH / 4);
+	unsigned char angle = p.angle - (RAYCAST_WIDTH / 8);
 	fixed x = p.x;
 	fixed y = p.y;
 	fixed ix;
@@ -49,7 +50,12 @@ void renderscene(struct player p, unsigned char* map, int mapsl) {
 	int side;
 	fixed dist;
 	int lh;
-	for (i = RAYCAST_XOFFSET; i < RAYCAST_XOFFSET + RAYCAST_WIDTH; i++) {
+	int tex;
+	fixed wx;
+	int tx;
+	rect(RAYCAST_XOFFSET, RAYCAST_YOFFSET, RAYCAST_XOFFSET + RAYCAST_WIDTH, RAYCAST_YOFFSET + (RAYCAST_HEIGHT / 2), ceilcolor);
+	rect(RAYCAST_XOFFSET, RAYCAST_YOFFSET + (RAYCAST_HEIGHT / 2), RAYCAST_XOFFSET + RAYCAST_WIDTH, RAYCAST_YOFFSET + RAYCAST_HEIGHT, floorcolor);
+	for (i = RAYCAST_XOFFSET; i < RAYCAST_XOFFSET + RAYCAST_WIDTH; i += 4) {
 		hit = 0;
 		ix = INT2FIXED(FIXED2INT(x));
 		iy = INT2FIXED(FIXED2INT(y));
@@ -98,23 +104,31 @@ void renderscene(struct player p, unsigned char* map, int mapsl) {
 		};
 		if (hit) {
 			if (side == 0) {
-				dist = abs(FIXEDMULT(abs(sx - dx), COS(angle)));
+				dist = FIXEDMULT(abs(sx - dx), COS(angle - p.angle));
 			} else {
-				dist = abs(FIXEDMULT(abs(sy - dy), COS(angle)));
+				dist = FIXEDMULT(abs(sy - dy), COS(angle - p.angle));
 			};
 			if (dist == 0) {
-				lh = RAYCAST_HEIGHT;
+				lh = 200;
 			} else {
-				lh = min(FIXED2INT(FIXEDDIV(INT2FIXED(RAYCAST_HEIGHT), dist)), RAYCAST_HEIGHT);
+				lh = FIXED2INT(FIXEDDIV(INT2FIXED(RAYCAST_HEIGHT), dist));
 			};
+			tex = hit - 1;
 			if (side == 0) {
-				drawscaledstrip(i, (RAYCAST_HEIGHT / 2) - (lh / 2) + RAYCAST_YOFFSET, (RAYCAST_HEIGHT / 2) + (lh / 2) + RAYCAST_YOFFSET, 10, strip);
+				wx = y + FIXEDMULT(dist, vy);
 			} else {
-				drawscaledstrip(i, (RAYCAST_HEIGHT / 2) - (lh / 2) + RAYCAST_YOFFSET, (RAYCAST_HEIGHT / 2) + (lh / 2) + RAYCAST_YOFFSET, 10, strip2);
+				wx = x + FIXEDMULT(dist, vx);
 			};
+			wx -= INT2FIXED(FIXED2INT(wx));
+			tx = FIXED2INT(FIXEDMULT(wx, INT2FIXED(32)));
+			if (side == 0 && vx > 0) {
+				tx = 32 - tx - 1;
+			};
+			if (side == 1 && vy < 0) {
+				tx = 32 - tx - 1;
+			};
+			drawscaledstripnoplane(i, (RAYCAST_HEIGHT / 2) - (lh / 2) + RAYCAST_YOFFSET, (RAYCAST_HEIGHT / 2) + (lh / 2) + RAYCAST_YOFFSET, RAYCAST_YOFFSET, RAYCAST_YOFFSET + RAYCAST_HEIGHT, 32, txrs[tex] + (tx << 5), 0);
 		}
-		if (i % 2 == 0) {
-			angle++;
-		};
+		angle++;
 	};
 };

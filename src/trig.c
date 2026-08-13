@@ -1,6 +1,6 @@
 #include "trig.h"
 
-fixed _SIN[] = {
+const fixed _SIN[] = {
 	0,
 	3,
 	6,
@@ -259,7 +259,7 @@ fixed _SIN[] = {
 	-3
 };
 
-fixed _TAN[] = {
+const fixed _TAN[] = {
 	0,
 	3,
 	6,
