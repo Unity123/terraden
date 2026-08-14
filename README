@@ -14,3 +14,5 @@ cmake -G "Watcom WMake" -D CMAKE_SYSTEM_NAME=DOS CMakeLists.txt
 wmake
 
 In order to add textures to this game, you must use imagefinagler.py. You place it in a directory containing PNG files that you want to convert, and it creates a .TXR file containing them. Its only dependencies are Pillow and https://pypi.org/project/dithering/. You must have the palette.hex file in the directory immediately above the one you are running the script from. The build system will automatically execute it for every subfolder of the project following the naming format TEX*, for added convenience.
+
+makedisk.sh creates a floppy disk image of the game. It must be run as an administrator, and you must modify it to enter in the root folder of your Open Watcom installation (default is /opt/watcom).

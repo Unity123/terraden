@@ -5,33 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-unsigned char strip[10] = {
-	1,
-	2,
-	3,
-	4,
-	5,
-	6,
-	7,
-	8,
-	9,
-	10
-};
+fixed zbuffer[RAYCAST_WIDTH];
 
-unsigned char strip2[10] = {
-	11,
-	12,
-	13,
-	14,
-	15,
-	16,
-	17,
-	18,
-	19,
-	20
-};
-
-void renderscene(struct player p, unsigned char* map, int mapsl, unsigned char** txrs, unsigned char floorcolor, unsigned char ceilcolor) {
+void renderscene(struct player p, unsigned char* map, int mapsl, struct txrlist txrs, unsigned char floorcolor, unsigned char ceilcolor) {
 	int i;
 	unsigned char angle = p.angle - (RAYCAST_WIDTH / 8);
 	fixed x = p.x;
@@ -108,27 +84,63 @@ void renderscene(struct player p, unsigned char* map, int mapsl, unsigned char**
 			} else {
 				dist = FIXEDMULT(abs(sy - dy), COS(angle - p.angle));
 			};
+			zbuffer[i - RAYCAST_XOFFSET] = dist;
+			zbuffer[i + 1 - RAYCAST_XOFFSET] = dist;
+			zbuffer[i + 2 - RAYCAST_XOFFSET] = dist;
+			zbuffer[i + 3 - RAYCAST_XOFFSET] = dist;
 			if (dist == 0) {
 				lh = 200;
 			} else {
 				lh = FIXED2INT(FIXEDDIV(INT2FIXED(RAYCAST_HEIGHT), dist));
 			};
-			tex = hit - 1;
+			tex = ((hit - 1) * 2) + side;
 			if (side == 0) {
 				wx = y + FIXEDMULT(dist, vy);
 			} else {
 				wx = x + FIXEDMULT(dist, vx);
 			};
 			wx -= INT2FIXED(FIXED2INT(wx));
-			tx = FIXED2INT(FIXEDMULT(wx, INT2FIXED(32)));
+			tx = FIXED2INT(FIXEDMULT(wx, INT2FIXED(txrs.list[tex].width)));
 			if (side == 0 && vx > 0) {
-				tx = 32 - tx - 1;
+				tx = txrs.list[tex].width - tx - 1;
 			};
 			if (side == 1 && vy < 0) {
-				tx = 32 - tx - 1;
+				tx = txrs.list[tex].width - tx - 1;
 			};
-			drawscaledstripnoplane(i, (RAYCAST_HEIGHT / 2) - (lh / 2) + RAYCAST_YOFFSET, (RAYCAST_HEIGHT / 2) + (lh / 2) + RAYCAST_YOFFSET, RAYCAST_YOFFSET, RAYCAST_YOFFSET + RAYCAST_HEIGHT, 32, txrs[tex] + (tx << 5), 0);
+			drawscaledstripnoplane(i, (RAYCAST_HEIGHT / 2) - (lh / 2) + RAYCAST_YOFFSET, (RAYCAST_HEIGHT / 2) + (lh / 2) + RAYCAST_YOFFSET, RAYCAST_YOFFSET, RAYCAST_YOFFSET + RAYCAST_HEIGHT, txrs.list[tex].height, txrs.list[tex].data + (tx << 5));
 		}
 		angle++;
+	};
+};
+
+int scomp(const void* elem1, const void* elem2) {
+	struct sprite e1 = *((struct sprite*)elem1);
+	struct sprite e2 = *((struct sprite*)elem2);
+	if (e1.playerdist > e2.playerdist) {
+		return 1;
+	};
+	if (e1.playerdist < e2.playerdist) {
+		return -1;
+	};
+	return 0;
+};
+
+void rendersprites(struct player p, struct sprite* s, int nums, unsigned char** txrs) {
+	int i;
+	fixed sx;
+	fixed sy;
+	int scx;
+	for (i = 0; i < nums; i++) {
+		s[i].playerdist = FIXEDMULT((p.x - s[i].x), (p.x - s[i].x)) + FIXEDMULT((p.x - s[i].x), (p.y - s[i].y));
+	};
+	qsort(s, nums, sizeof(struct sprite), scomp);
+	for (i = 0; i < nums; i++) {
+		sx = s[i].x - p.x;
+		sy = s[i].y - p.y;
+		
+		sx = FIXEDMULT(sx, COS(p.angle));
+		sy = FIXEDMULT(sy, SIN(p.angle));
+
+		scx = FIXED2INT(FIXEDMULT(INT2FIXED(RAYCAST_WIDTH / 2), FIXEDDIV(sx, sy) + INT2FIXED(1)));
 	};
 };

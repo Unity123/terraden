@@ -28,6 +28,7 @@ target_sources(TERRA
 			include/debug.h
 			include/palette.h
 			include/txr.h
+			include/sprite.h
 )
 
 add_custom_target(Textures ALL ./finaglehelper.sh)

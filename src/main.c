@@ -11,18 +11,20 @@
 unsigned char map[8 * 8] = {
 	1, 1, 1, 1, 1, 1, 1, 1,
 	1, 1, 0, 0, 0, 1, 0, 1,
-	1, 0, 0, 1, 0, 0, 0, 1,
-	1, 0, 0, 1, 0, 0, 1, 1,
+	1, 0, 0, 2, 0, 0, 0, 1,
+	1, 0, 0, 2, 0, 0, 1, 1,
 	1, 0, 0, 0, 0, 0, 0, 1,
-	1, 0, 1, 0, 0, 1, 0, 1,
-	1, 1, 1, 0, 0, 0, 0, 1,
+	1, 0, 2, 0, 0, 1, 0, 1,
+	1, 2, 2, 0, 0, 0, 0, 1,
 	1, 1, 1, 1, 1, 1, 1, 1
 };
 
 int main(int argc, char* argv[]) {
 	struct player p;
 	int texcount;
-	unsigned char** txrs;
+	int sprcount;
+	struct txrlist txrs;
+	struct txrlist sprs;
 	int i;
 	p.x = INT2FIXED(4);
 	p.y = INT2FIXED(5);
@@ -31,9 +33,10 @@ int main(int argc, char* argv[]) {
 		return 1;
 	};
 	vidinit();
-	debugreset();
+	// debugreset();
 
-	txrs = loadtxrs("TEX1.TXR", &texcount);
+	txrs = loadtxrs("TEX1.TXR", 1);
+	sprs = loadtxrs("SPR1.TXR", 0);
 	
 	while (1) {
 		pollmouse();
@@ -65,14 +68,15 @@ int main(int argc, char* argv[]) {
 		};
 		cls();
 		renderscene(p, map, 8, txrs, 222, 136);
+		// drawimagerletransparent(0, 0, sprs.list[0].size, sprs.list[0].data);
 		plot(mousex(), mousey(), 15);
 		flip();
 	};
 
-	for (i = 0; i < texcount; i++) {
-		free(txrs[i]);
+	for (i = 0; i < txrs.count; i++) {
+		free(txrs.list[i].data);
 	};
-	free(txrs);
+	free(txrs.list);
 
 	vidend();
 	mouseend();

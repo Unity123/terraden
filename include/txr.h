@@ -1,6 +1,18 @@
 #ifndef TXR_H
 #define TXR_H
 
-unsigned char** loadtxrs(unsigned char* file, int* texcount);
+struct txr {
+	unsigned char* data;
+	int width;
+	int height;
+	int size;
+};
+
+struct txrlist {
+	int count;
+	struct txr* list;
+};
+
+struct txrlist loadtxrs(unsigned char* file, int decoderle);
 
 #endif
